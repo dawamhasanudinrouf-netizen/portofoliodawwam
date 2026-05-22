@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Dawwam Visual Creator</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+    :root {
+      --black: #050505;
+      --gold: #c9a96e;
+      --white: #f5f2ed;
+    }
+    body {
+      background: var(--black);
+      font-family: 'Montserrat', sans-serif;
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* SPLASH SCREEN SIMPLE */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999999;
+      gap: 30px;
+    }
+    #loader.hide {
+      display: none !important;
+    }
+    .loader-text {
+      font-size: clamp(28px, 6vw, 45px);
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 8px;
+      color: var(--gold);
+    }
+    .enter-btn {
+      padding: 14px 45px;
+      background: var(--gold);
+      border: none;
+      color: #000;
+      font-size: 14px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .enter-btn:active {
+      transform: scale(0.95);
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+    }
+    .logo {
+      font-size: 28px;
+      font-family: 'Cormorant Garamond', serif;
+      letter-spacing: 4px;
+      color: var(--gold);
+    }
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--white);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    section {
+      padding: 80px 30px;
+    }
+    .section-title {
+      font-size: clamp(35px, 6vw, 60px);
+      font-family: 'Cormorant Garamond', serif;
+      margin-bottom: 35px;
+    }
+    .section-title em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 20px;
+    }
+    .hero-image {
+      width: 220px;
+      height: 300px;
+      margin: 0 auto 25px;
+      background: #111;
+      border-radius: 20px;
+      border: 1px solid rgba(201, 169, 110, 0.3);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .hero-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(201, 169, 110, 0.3);
+      color: #777;
+      font-size: 15px;
+    }
+    .hero h1 {
+      font-size: clamp(45px, 8vw, 80px);
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      line-height: 1.1;
+    }
+    .hero h1 em {
+      color: var(--gold);
+      font-style: italic;
+    }
+    .hero p {
+      margin-top: 12px;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: #aaa;
+    }
+    .hero-btn {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 12px 35px;
+      background: var(--gold);
+      color: #000;
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 25px;
+      margin-bottom: 35px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: #666;
+      font-size: 15px;
+      cursor: pointer;
+      padding-bottom: 6px;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .item {
+      position: relative;
+      aspect-ratio: 3/4;
+      background: #111;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .item img,
+    .item video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(201, 169, 110, 0.3);
+      color: #777;
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 2;
+      background: #111;
+    }
+    .placeholder:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .about-image {
+      aspect-ratio: 3/4;
+      background: #111;
+      border-radius: 15px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .about-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .about-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(201, 169, 110, 0.3);
+      color: #777;
+      font-size: 15px;
+    }
+    .about-body p {
+      color: #aaa;
+      line-height: 1.7;
+      margin-top: 18px;
+      font-size: 15px;
+    }
+
+    .contact {
+      text-align: center;
+    }
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 15px;
+      padding: 12px 28px;
+      border: 1px solid rgba(201, 169, 110, 0.3);
+      border-radius: 30px;
+    }
+    .contact-link:hover {
+      background: var(--gold);
+      color: #000;
+    }
+    .contact-email {
+      font-size: clamp(18px, 3vw, 26px);
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--gold);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .lightbox.show {
+      display: flex;
+    }
+    .lightbox img,
+    .lightbox video {
+      max-width: 95%;
+      max-height: 90%;
+      border-radius: 10px;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 45px;
+      color: #fff;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      nav {
+        padding: 12px 18px;
+      }
+      .nav-links {
+        display: none;
+      }
+      section {
+        padding: 50px 18px;
+      }
+      .about {
+        grid-template-columns: 1fr;
+      }
+      .hero-image {
+        width: 180px;
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="loader">
+  <div class="loader-text">VISUAL CREATOR</div>
+  <button class="enter-btn" onclick="document.getElementById('loader').classList.add('hide')">MASUK</button>
+</div>
+
+<nav>
+  <div class="logo">DAWWAM</div>
+  <ul class="nav-links">
+    <li><a href="#portfolio">PORTFOLIO</a></li>
+    <li><a href="#about">ABOUT</a></li>
+    <li><a href="#contact">CONTACT</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-image" id="heroArea">
+      <img id="heroImg" alt="Hero">
+      <div class="hero-placeholder">📷 Upload Foto</div>
+      <input type="file" id="heroUpload" accept="image/*" style="display:none">
+    </div>
+    <h1>Capturing<br><em>Moments</em></h1>
+    <p>FOTOGRAFER & VIDEOGRAFER</p>
+    <a href="#portfolio" class="hero-btn">LIHAT PORTFOLIO</a>
+  </div>
+</section>
+
+<section id="portfolio">
+  <h2 class="section-title">Karya <em>Terbaik</em></h2>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('foto')">📸 FOTO</button>
+    <button class="tab-btn" onclick="switchTab('video')">🎥 VIDEO</button>
+  </div>
+  <div id="fotoGrid" class="grid"></div>
+  <div id="videoGrid" class="grid hidden"></div>
+</section>
+
+<section id="about">
+  <div class="about">
+    <div class="about-image" id="aboutArea">
+      <img id="aboutImg" alt="About">
+      <div class="about-placeholder">📷 Upload Foto</div>
+      <input type="file" id="aboutUpload" accept="image/*" style="display:none">
+    </div>
+    <div class="about-body">
+      <h2 class="section-title">Visual <em>Creator</em></h2>
+      <p contenteditable="true" id="aboutText">Saya adalah fotografer dan videografer dengan gaya cinematic modern dan elegan.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact">
+    <h2 class="section-title">Mari <em>Berkolaborasi</em></h2>
+    <div class="contact-info">
+      <a href="mailto:dawamhasanudinrouf@gmail.com" class="contact-link">
+        ✉️ <span class="contact-email">dawamhasanudinrouf@gmail.com</span>
+      </a>
+      <a href="https://wa.me/6285691094380" target="_blank" class="contact-link">
+        💬 WhatsApp: 085691094380
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-close" onclick="closeLightbox()">✕</div>
+  <img id="lightboxImg" style="display:none">
+  <video id="lightboxVideo" controls playsinline style="display:none"></video>
+</div>
+
+<script>
+// ========== SPLASH HILANG ==========
+// Tombol sudah inline: onclick="document.getElementById('loader').classList.add('hide')"
+
+// ========== INIT GRID ==========
+function initGrids() {
+  var fg = document.getElementById('fotoGrid');
+  var vg = document.getElementById('videoGrid');
+  if(fg && !fg.children.length) for(var i=0;i<4;i++) fg.appendChild(emptyItem('foto'));
+  if(vg && !vg.children.length) for(var j=0;j<4;j++) vg.appendChild(emptyItem('video'));
+}
+initGrids();
+
+// ========== TAB ==========
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach(function(b,i){
+    b.classList.toggle('active', (t==='foto' && i===0) || (t==='video' && i===1));
+  });
+  document.getElementById('fotoGrid').classList.toggle('hidden', t!=='foto');
+  document.getElementById('videoGrid').classList.toggle('hidden', t!=='video');
+}
+
+// ========== LIGHTBOX ==========
+function openLightbox(src, isVid) {
+  var lb = document.getElementById('lightbox');
+  var img = document.getElementById('lightboxImg');
+  var vid = document.getElementById('lightboxVideo');
+  lb.classList.add('show');
+  if(isVid) { img.style.display='none'; vid.style.display='block'; vid.src=src; vid.play(); }
+  else { vid.pause(); vid.style.display='none'; img.style.display='block'; img.src=src; }
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+  document.getElementById('lightboxVideo').pause();
+}
+
+// ========== DB ==========
+var db;
+var req = indexedDB.open('PortfolioDB',1);
+req.onupgradeneeded = function(e) {
+  var d = e.target.result;
+  if(!d.objectStoreNames.contains('media')) d.createObjectStore('media',{keyPath:'id'});
+  if(!d.objectStoreNames.contains('settings')) d.createObjectStore('settings',{keyPath:'id'});
+};
+req.onsuccess = function(e) { db=e.target.result; loadData(); };
+req.onerror = function() {};
+
+function saveDB(store, data) {
+  if(!db) return;
+  try { var tx=db.transaction(store,'readwrite'); tx.objectStore(store).put(data); } catch(e) {}
+}
+function getDB(store, id, cb) {
+  if(!db) { cb(null); return; }
+  try { var tx=db.transaction(store,'readonly'); var r=tx.objectStore(store).get(id); r.onsuccess=function(){cb(r.result)}; r.onerror=function(){cb(null)}; } catch(e) { cb(null); }
+}
+function getAllDB(store, cb) {
+  if(!db) { cb([]); return; }
+  try { var tx=db.transaction(store,'readonly'); var r=tx.objectStore(store).getAll(); r.onsuccess=function(){cb(r.result||[])}; r.onerror=function(){cb([])}; } catch(e) { cb([]); }
+}
+
+function saveMedia(id, file, type) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    saveDB('media', {id:id, type:type, data:e.target.result, timestamp:Date.now()});
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveSettings() {
+  var s = {
+    id:'settings',
+    hero: document.getElementById('heroImg').src || '',
+    about: document.getElementById('aboutImg').src || '',
+    aboutText: document.getElementById('aboutText').innerText,
+    email:'dawamhasanudinrouf@gmail.com',
+    phone:'085691094380'
+  };
+  saveDB('settings', s);
+  try { localStorage.setItem('settings', JSON.stringify(s)); } catch(e) {}
+}
+
+function loadData() {
+  getDB('settings', 'settings', function(s) {
+    if(s) {
+      if(s.hero) setHero(s.hero);
+      if(s.about) setAbout(s.about);
+      if(s.aboutText) document.getElementById('aboutText').innerText = s.aboutText;
+    }
+  });
+  getAllDB('media', function(items) {
+    if(!items.length) return;
+    var fg = document.getElementById('fotoGrid');
+    var vg = document.getElementById('videoGrid');
+    fg.innerHTML = ''; vg.innerHTML = '';
+    var p = items.filter(function(i){return i.type==='foto'});
+    var v = items.filter(function(i){return i.type==='video'});
+    p.forEach(function(x){fg.appendChild(itemFromDB(x))});
+    v.forEach(function(x){vg.appendChild(itemFromDB(x))});
+    for(var i=p.length;i<4;i++) fg.appendChild(emptyItem('foto'));
+    for(var j=v.length;j<4;j++) vg.appendChild(emptyItem('video'));
+  });
+}
+
+function setHero(src) {
+  document.getElementById('heroImg').src = src;
+  document.getElementById('heroImg').style.display = 'block';
+  var ph = document.querySelector('#heroArea .hero-placeholder');
+  if(ph) ph.style.display = 'none';
+}
+function setAbout(src) {
+  document.getElementById('aboutImg').src = src;
+  document.getElementById('aboutImg').style.display = 'block';
+  var ph = document.querySelector('#aboutArea .about-placeholder');
+  if(ph) ph.style.display = 'none';
+}
+
+function emptyItem(type) {
+  var item = document.createElement('div');
+  item.className = 'item';
+  item.innerHTML = '<div class="placeholder">📁 Upload ' + (type==='foto'?'Foto':'Video') + '</div>';
+  setupItem(item, type);
+  return item;
+}
+
+function itemFromDB(d) {
+  var item = document.createElement('div');
+  item.className = 'item';
+  item.dataset.id = d.id;
+  item.innerHTML = '<div class="placeholder" style="display:none"></div>';
+  if(d.type==='foto') {
+    var img = document.createElement('img');
+    img.src = d.data;
+    img.style.display = 'block';
+    img.onclick = function(){ openLightbox(img.src, false); };
+    item.appendChild(img);
+  } else {
+    var vid = document.createElement('video');
+    vid.src = d.data;
+    vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true;
+    vid.style.display = 'block';
+    vid.onclick = function(){ openLightbox(vid.src, true); };
+    item.appendChild(vid);
+    vid.play().catch(function(){});
+  }
+  setupItem(item, d.type);
+  return item;
+}
+
+function setupItem(item, type) {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = type==='foto'?'image/*':'video/*';
+  inp.style.display = 'none';
+  item.appendChild(inp);
+  
+  var ph = item.querySelector('.placeholder');
+  if(ph) ph.onclick = function(){ inp.click(); };
+  
+  inp.onchange = function(e) {
+    var f = e.target.files[0];
+    if(!f) return;
+    var max = type==='foto'?20:100;
+    if(f.size > max*1024*1024) { alert('Maks '+max+'MB'); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      var old = item.querySelector('img, video');
+      if(old) old.remove();
+      var id = type+'_'+Date.now();
+      item.dataset.id = id;
+      if(type==='foto') {
+        var img = document.createElement('img');
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        img.onclick = function(){ openLightbox(img.src, false); };
+        item.insertBefore(img, item.firstChild);
+      } else {
+        var vid = document.createElement('video');
+        vid.src = ev.target.result;
+        vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true;
+        vid.style.display = 'block';
+        vid.onclick = function(){ openLightbox(vid.src, true); };
+        item.insertBefore(vid, item.firstChild);
+        vid.play().catch(function(){});
+      }
+      if(ph) ph.style.display = 'none';
+      saveMedia(id, f, type);
+    };
+    reader.readAsDataURL(f);
+  };
+}
+
+// ========== HERO & ABOUT UPLOAD ==========
+document.getElementById('heroArea').onclick = function(){ document.getElementById('heroUpload').click(); };
+document.getElementById('heroUpload').onchange = function(e) {
+  var f = e.target.files[0];
+  if(!f || f.size>20*1024*1024) { alert('Maks 20MB'); return; }
+  var reader = new FileReader();
+  reader.onload = function(ev){ setHero(ev.target.result); saveSettings(); };
+  reader.readAsDataURL(f);
+};
+
+document.getElementById('aboutArea').onclick = function(){ document.getElementById('aboutUpload').click(); };
+document.getElementById('aboutUpload').onchange = function(e) {
+  var f = e.target.files[0];
+  if(!f || f.size>20*1024*1024) { alert('Maks 20MB'); return; }
+  var reader = new FileReader();
+  reader.onload = function(ev){ setAbout(ev.target.result); saveSettings(); };
+  reader.readAsDataURL(f);
+};
+
+document.getElementById('aboutText').addEventListener('input', saveSettings);
+
+// ========== SMOOTH SCROLL ==========
+document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    var t = document.querySelector(this.getAttribute('href'));
+    if(t) t.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+
+</body>
+</html>
